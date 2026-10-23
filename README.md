@@ -11,11 +11,12 @@ src/test/java : automatic tests
 
 Useful commands :
 
- To build the philosopher service: from the root do 
+ To build and run the philosopher service: from the root do 
  mvn package -pl philosopher-service -am
+  mvn -pl philosopher-service spring-boot:run
 
  To run the service, do:
- mvn -pl philosopher-service spring-boot:run
+
 
  To check pom.xml validitie, do:
  mvn validate
