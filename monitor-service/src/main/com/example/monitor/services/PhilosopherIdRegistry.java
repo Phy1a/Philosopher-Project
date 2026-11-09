@@ -1,15 +1,54 @@
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.NavigableSet;
+import java.util.TreeSet;
 
 
 
 public class PhilosopherIdRegistry {
-    private List<Integer> usedIdList = new ArrayList();
-
-    // The list containing the previously freed id
-    private List<Integer> freedIdList = new ArrayList();
+    private NavigableSet<Integer> usedIdSet;
 
     // The list containing the next possible id value to attribute
-    private List<Integer> nextIdList = new ArrayList();
+    private NavigableSet<Integer> nextIdSet;
+
+    // the first id to attribute
+    private Integer counter = 1;
+
+    public PhilosopherIdRegistry(){
+         usedIdSet = new TreeSet<>();
+         nextIdSet = new TreeSet<>();
+    }
+
+    // Return the next id to attribute to a new philosopher
+    public synchronized Integer getNextId(){
+
+        Integer nextId;
+
+        // if not freed id is available
+        if (nextIdSet.isEmpty()){
+            nextId = counter;
+            counter ++;
+        }
+        else{
+            // pop the smallest element of the set and return it
+            nextId = nextIdSet.pollFirst();
+        }
+
+        usedIdSet.add(nextId);
+        return nextId;
+    }
+
+    // This function free the specified id
+    // Return true if the id was valid, false otherwise
+    public synchronized boolean freeId(Integer id){
+        // if the element is in the idList ; remove it
+        if (usedIdSet.remove(id)){
+            // and added the available id Set
+            nextIdSet.add(id);
+            return true;
+        }
+        else{
+            return false;
+        }
+    }
+
 }
