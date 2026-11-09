@@ -20,3 +20,8 @@ Useful commands :
 
  To check pom.xml validitie, do:
  mvn validate
+
+
+
+ # TO DO
+ Gérer les cas où le philosophe crash de manière impromtues sans signaler son arrêt au gestionnaire d'identifiant
