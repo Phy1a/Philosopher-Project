@@ -21,6 +21,13 @@ Useful commands :
  To check pom.xml validitie, do:
  mvn validate
 
+# To test the project
+
+The selected service : 
+mvn -pl service-name test
+
+To test everything : 
+mvn test
 
 
  # TO DO

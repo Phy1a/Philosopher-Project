@@ -15,7 +15,7 @@
     <!-- Our project, values are user defined -->
     
     <groupId>com.example</groupId>
-    <artifactId>monitpr-service</artifactId>
+    <artifactId>monitor-service</artifactId>
 
     <dependencies>
         <dependency>
