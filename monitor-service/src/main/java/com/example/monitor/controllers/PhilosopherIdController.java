@@ -1,3 +1,30 @@
+package com.example.monitor.controllers;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.monitor.services.PhilosopherIdRegistry;
+
+
+@RestController
 public class PhilosopherIdController {
+
+    // declare the App's unique idRegistry
+    private final PhilosopherIdRegistry idRegistry;
+
+    // Spring boot attribute the PhilosopherIdRegistry service it created to this.idRegistry
+    public PhilosopherIdController(PhilosopherIdRegistry idRegistry) {
+        this.idRegistry = idRegistry;
+    }
+
+
+    @PostMapping("/get-new-philosopher-id")
+    @ResponseStatus(HttpStatus.CREATED) // Signal a new attribut creation
+    public Integer postMethodName() {
+        Integer id = this.idRegistry.getNextId();
+        return id;
+    }
+    
     
 }

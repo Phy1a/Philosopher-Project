@@ -19,6 +19,7 @@ public class Philosopher {
 
     public Philosopher() {
         philosopherNumber ++;
+        // this.id = philosopherIdClient.requestNewId(); ??
         this.state = State.DONE;
     }
 

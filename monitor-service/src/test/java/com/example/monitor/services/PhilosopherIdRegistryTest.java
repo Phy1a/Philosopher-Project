@@ -1,7 +1,5 @@
 package com.example.monitor.services;
 
-
-
 import java.util.NavigableSet;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentSkipListSet;
@@ -30,7 +28,7 @@ public class PhilosopherIdRegistryTest {
             Integer nextId =  philosopherIdRegistry.getNextId();
             idSet.add(nextId);
         }
-        assertEquals(true, (idSet.size() == 10), "The 10 new ids shoud all be unique");
+        assertEquals(10, idSet.size(), "The 10 new ids shoud all be unique");
     }
 
 
@@ -103,7 +101,7 @@ public class PhilosopherIdRegistryTest {
         thread1.join();
         thread2.join();
 
-        assertEquals(true, (idSet.size() == 20), "The 20 new ids shoud all be unique");
+        assertEquals(20, idSet.size(), "The 20 new ids shoud all be unique");
     }
 
 

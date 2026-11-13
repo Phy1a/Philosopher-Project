@@ -3,8 +3,11 @@ package com.example.monitor.services;
 import java.util.NavigableSet;
 import java.util.TreeSet;
 
+import org.springframework.stereotype.Service;
 
-
+// Indicate to Spring Boot that this class is a component of the app that it must manage
+// By default, it uses a singleton
+@Service
 public class PhilosopherIdRegistry {
     private NavigableSet<Integer> usedIdSet;
 
