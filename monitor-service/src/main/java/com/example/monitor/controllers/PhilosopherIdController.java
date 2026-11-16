@@ -18,13 +18,15 @@ public class PhilosopherIdController {
         this.idRegistry = idRegistry;
     }
 
-
     @PostMapping("/get-new-philosopher-id")
     @ResponseStatus(HttpStatus.CREATED) // Signal a new attribut creation
-    public Integer postMethodName() {
+    public Integer getNewId() {
         Integer id = this.idRegistry.getNextId();
         return id;
     }
     
-    
+    @PostMapping("/free-philosopher-id")
+    public boolean freeId(Integer id) {
+        return this.idRegistry.freeId(id);
+    }
 }

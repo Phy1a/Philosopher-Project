@@ -4,7 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
 @Service
-/* This class is responsable for the data exchanges between our two modules */
+/* This class is responsable for the HTTP requests between our two modules */
 public class PhilosopherIdClient {
 
     private final RestClient restClient;

@@ -7,7 +7,7 @@ public class Philosopher {
         DONE, HUNGRY, EATING
     };
     //TO DO : attribute a unique id trought all the microservices
-    private int id = -1;
+    private Integer id = -1;
     private State state;
     // logical clock useful for state chronology
     private long clock = 0;
@@ -19,7 +19,6 @@ public class Philosopher {
 
     public Philosopher() {
         philosopherNumber ++;
-        // this.id = philosopherIdClient.requestNewId(); ??
         this.state = State.DONE;
     }
 
@@ -41,6 +40,10 @@ public class Philosopher {
 
     public void incrementClock() {
         this.clock ++;
+    }
+
+    public void setId(Integer id){
+        this.id = id;
     }
 
 }
