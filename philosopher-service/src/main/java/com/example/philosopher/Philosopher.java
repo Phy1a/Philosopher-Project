@@ -4,7 +4,7 @@ public class Philosopher {
     static long philosopherNumber;
 
     public enum State {
-        DONE, HUNGRY, EATING
+        DONE, THINKING, HUNGRY, EATING
     };
     //TO DO : attribute a unique id trought all the microservices
     private Integer id = -1;
