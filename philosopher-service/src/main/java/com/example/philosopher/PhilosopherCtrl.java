@@ -29,7 +29,7 @@ public class PhilosopherCtrl {
     // Start a philosopher once Spring Boot App is ready
     @EventListener(ApplicationReadyEvent.class)
     public void startPhilosopher() {
-        this.myPhilosopher = new Philosopher();
+        this.myPhilosopher = new Philosopher(Philosopher.State.THINKING);
         myPhilosopher.setId(philosopherIdClient.requestNewId());
     }
     
