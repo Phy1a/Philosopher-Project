@@ -11,28 +11,31 @@ src/test/java : automatic tests
 
 Useful commands :
 
- To build and run the philosopher service: from the root do 
- mvn package -pl philosopher-service -am
- mvn -pl philosopher-service spring-boot:run
+To build and run the philosopher service: from the root do
 
+(port 8080)
+mvn package -pl philosopher-service -am
+mvn -pl philosopher-service spring-boot:run
+
+(port 8081)
 mvn package -pl monitor-service -am
 mvn -pl monitor-service spring-boot:run
 
- To run the service, do:
+To run the service, do:
 mvn -pl philosopher-service spring-boot:run
 mvn -pl monitor-service spring-boot:run
 
- To check pom.xml validitie, do:
- mvn validate
+To check pom.xml validitie, do:
+mvn validate
 
 # To test the project
 
-The selected service : 
+The selected service :
 mvn -pl service-name test
 
-To test everything : 
+To test everything :
 mvn test
 
+# TO DO
 
- # TO DO
- Gérer les cas où le philosophe crash de manière impromtues sans signaler son arrêt au gestionnaire d'identifiant
+Gérer les cas où le philosophe crash de manière impromtues sans signaler son arrêt au gestionnaire d'identifiant
