@@ -1,17 +1,23 @@
-package com.example.philosopher;
+package com.example.philosopher.service;
 
 import org.springframework.stereotype.Service;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.context.event.EventListener;
 
-import com.example.philosopher.service.PhilosopherIdClient;
+import com.example.philosopher.Philosopher;
+import com.example.philosopher.PhilosopherEvent;
+import com.example.philosopher.PhilosopherEventType;
+
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 
 import java.util.Random;
 
 @Service
 public class PhilosopherService {
 
-    private final PhilosopherIdClient philosopherIdClient;
+    private final PhilosopherClient philosopherClient;
+
+    private final ApplicationEventPublisher publisher;
 
     private final Philosopher philosopher =
         new Philosopher(Philosopher.State.THINKING);
@@ -19,19 +25,27 @@ public class PhilosopherService {
     private final Random random = new Random();
 
     public PhilosopherService(
-        PhilosopherIdClient philosopherIdClient
+        PhilosopherClient philosopherClient,
+        ApplicationEventPublisher publisher
     ) {
-        this.philosopherIdClient = philosopherIdClient;
+        this.philosopherClient = philosopherClient;
+        this.publisher = publisher;
     }
 
     @EventListener(ApplicationReadyEvent.class)
     public void startPhilosopher() {
 
         philosopher.setId(
-            philosopherIdClient.requestNewId()
+            philosopherClient.requestNewId()
         );
 
         runPhilosopher();
+    }
+
+    private void sendPhilosopherEvent(PhilosopherEventType eventType){
+        PhilosopherEvent event = new PhilosopherEvent(philosopher.getId(),eventType, philosopher.getClock());
+
+        publisher.publishEvent(event);
     }
 
     private void runPhilosopher() {
@@ -58,22 +72,26 @@ public class PhilosopherService {
 
             while (true) {
                 try {
-                    // Update philosopher state to the next
+
+                    philosopher.incrementClock();
+
+                    // Update philosopher state to the next and publish the matching event
                     switch (philosopher.getState()) {
                         case Philosopher.State.THINKING:
                             philosopher.setState(Philosopher.State.HUNGRY);
+                            sendPhilosopherEvent(PhilosopherEventType.HUNGRY);
                             break;
                         case Philosopher.State.HUNGRY:
                             philosopher.setState(Philosopher.State.EATING);
+                            sendPhilosopherEvent(PhilosopherEventType.EATING);
                             break;
                         case Philosopher.State.EATING:
                             philosopher.setState(Philosopher.State.THINKING);
+                            sendPhilosopherEvent(PhilosopherEventType.DONE);
                             break;
                         default:
                             break;
                     }
-
-                    philosopher.incrementClock();
 
                     System.out.println(
                         "The philosopher " + philosopher.getId() + " is "+ philosopher.getState().toString().toLowerCase() + ". [Clock: "
@@ -90,7 +108,7 @@ public class PhilosopherService {
 
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
-                    break;
+                    return;
                 }
             }
         }).start();

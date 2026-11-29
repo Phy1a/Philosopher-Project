@@ -4,9 +4,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.monitor.models.PhilosopherEvent;
 import com.example.monitor.services.PhilosopherIdRegistry;
 
 
@@ -41,5 +43,12 @@ public class PhilosopherIdController {
             return ResponseEntity.notFound().build();
 
         }
+    }
+
+    @PostMapping("/events")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void receiveEvent(@RequestBody PhilosopherEvent event) {
+        System.out.println("Philosopher "+ event.id() +" | Event: " + event.type() + " | Clock: "+ event.clock());
+        return;
     }
 }
