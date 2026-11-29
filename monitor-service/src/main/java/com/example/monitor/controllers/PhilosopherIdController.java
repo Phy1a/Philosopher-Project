@@ -1,7 +1,10 @@
 package com.example.monitor.controllers;
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -9,6 +12,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.monitor.models.PhilosopherEvent;
+import com.example.monitor.services.PhilosopherEventStore;
 import com.example.monitor.services.PhilosopherIdRegistry;
 
 
@@ -18,9 +22,12 @@ public class PhilosopherIdController {
     // declare the App's unique idRegistry
     private final PhilosopherIdRegistry idRegistry;
 
+    private final PhilosopherEventStore eventStore;
+
     // Spring boot attribute the PhilosopherIdRegistry service it created to this.idRegistry
-    public PhilosopherIdController(PhilosopherIdRegistry idRegistry) {
+    public PhilosopherIdController(PhilosopherIdRegistry idRegistry, PhilosopherEventStore eventStore) {
         this.idRegistry = idRegistry;
+        this.eventStore = eventStore;
     }
 
     @PostMapping("/get-new-philosopher-id")
@@ -49,6 +56,12 @@ public class PhilosopherIdController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void receiveEvent(@RequestBody PhilosopherEvent event) {
         System.out.println("Philosopher "+ event.id() +" | Event: " + event.type() + " | Clock: "+ event.clock());
-        return;
+        eventStore.addEvent(event);
+    }
+
+    // Full history of the received events, ordered by logical clock
+    @GetMapping("/events")
+    public List<PhilosopherEvent> getEvents() {
+        return eventStore.getHistory();
     }
 }
