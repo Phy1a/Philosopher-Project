@@ -1,0 +1,10 @@
+# Maven build artifacts
+target/
+*.jar
+*.class
+
+# Docker image archives
+*.tar
+
+# Environment variables
+.env

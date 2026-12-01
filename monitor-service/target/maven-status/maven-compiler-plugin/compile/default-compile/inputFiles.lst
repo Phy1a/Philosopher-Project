@@ -1,6 +1,0 @@
-/home/rgrimaldi/projects/Conception System Project/Philosopher-Project/monitor-service/src/main/java/com/example/monitor/MonitorApp.java
-/home/rgrimaldi/projects/Conception System Project/Philosopher-Project/monitor-service/src/main/java/com/example/monitor/controllers/PhilosopherIdController.java
-/home/rgrimaldi/projects/Conception System Project/Philosopher-Project/monitor-service/src/main/java/com/example/monitor/models/PhilosopherEvent.java
-/home/rgrimaldi/projects/Conception System Project/Philosopher-Project/monitor-service/src/main/java/com/example/monitor/models/PhilosopherEventType.java
-/home/rgrimaldi/projects/Conception System Project/Philosopher-Project/monitor-service/src/main/java/com/example/monitor/services/PhilosopherEventStore.java
-/home/rgrimaldi/projects/Conception System Project/Philosopher-Project/monitor-service/src/main/java/com/example/monitor/services/PhilosopherIdRegistry.java
