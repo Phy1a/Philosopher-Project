@@ -28,6 +28,12 @@ mvn package -pl monitor-service -am
 mvn -pl monitor-service spring-boot:run
 ```
 
+(port 8090) Supervisor giving the forks (part 2), must be started before the philosophers
+```
+mvn package -pl supervisor-service -am
+mvn -pl supervisor-service spring-boot:run
+```
+
 (port 8080)
 ```
 mvn package -pl philosopher-service -am

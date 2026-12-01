@@ -19,6 +19,8 @@ public class PhilosopherService {
 
     private final ApplicationEventPublisher publisher;
 
+    private final SupervisorClient supervisorClient;
+
     private final Philosopher philosopher =
         new Philosopher(Philosopher.State.THINKING);
 
@@ -26,10 +28,12 @@ public class PhilosopherService {
 
     public PhilosopherService(
         PhilosopherClient philosopherClient,
-        ApplicationEventPublisher publisher
+        ApplicationEventPublisher publisher,
+        SupervisorClient supervisorClient
     ) {
         this.philosopherClient = philosopherClient;
         this.publisher = publisher;
+        this.supervisorClient = supervisorClient;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -82,10 +86,13 @@ public class PhilosopherService {
                             sendPhilosopherEvent(PhilosopherEventType.HUNGRY);
                             break;
                         case Philosopher.State.HUNGRY:
+                            // blocks until both forks are given by the supervisor
+                            supervisorClient.takeForks(philosopher.getId());
                             philosopher.setState(Philosopher.State.EATING);
                             sendPhilosopherEvent(PhilosopherEventType.EATING);
                             break;
                         case Philosopher.State.EATING:
+                            supervisorClient.releaseForks(philosopher.getId());
                             philosopher.setState(Philosopher.State.THINKING);
                             sendPhilosopherEvent(PhilosopherEventType.DONE);
                             break;
