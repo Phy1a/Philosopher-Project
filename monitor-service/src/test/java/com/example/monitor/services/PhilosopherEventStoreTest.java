@@ -3,6 +3,7 @@ package com.example.monitor.services;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -39,6 +40,19 @@ public class PhilosopherEventStoreTest {
         eventStore.addEvent(new PhilosopherEvent(1, PhilosopherEventType.HUNGRY, 1));
 
         assertEquals(1, eventStore.getHistory().get(0).id(), "With equal clocks, the smallest id should come first");
+    }
+
+    @Test
+    void testCurrentStateUsesHighestClock(){
+        // EATING (clock 2) arrives after DONE (clock 3): the current state must still be DONE
+        eventStore.addEvent(new PhilosopherEvent(1, PhilosopherEventType.DONE, 3));
+        eventStore.addEvent(new PhilosopherEvent(1, PhilosopherEventType.EATING, 2));
+        eventStore.addEvent(new PhilosopherEvent(2, PhilosopherEventType.HUNGRY, 1));
+
+        Map<Long, PhilosopherEvent> states = eventStore.getCurrentStates();
+        assertEquals(2, states.size(), "There should be one state per philosopher");
+        assertEquals(PhilosopherEventType.DONE, states.get(1L).type(), "The event with the highest clock should win");
+        assertEquals(PhilosopherEventType.HUNGRY, states.get(2L).type());
     }
 
     @Test

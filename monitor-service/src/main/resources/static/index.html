@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Philosophers dashboard</title>
+    <style>
+        table { border-collapse: collapse; }
+        th, td { border: 1px solid black; padding: 4px 10px; }
+    </style>
+</head>
+<body>
+    <h1>Dining philosophers</h1>
+    <p>The page is refreshed every second. DONE means the philosopher is thinking again.</p>
+
+    <h2>Current state</h2>
+    <table>
+        <tr><th>Philosopher</th><th>State</th><th>Clock</th></tr>
+        <tbody id="states"></tbody>
+    </table>
+
+    <h2>History</h2>
+    <table>
+        <tr><th>Clock</th><th>Philosopher</th><th>Event</th></tr>
+        <tbody id="history"></tbody>
+    </table>
+
+    <script>
+        // get the data from the monitor and fill the two tables
+        async function refresh() {
+            let response = await fetch("/philosophers");
+            let philosophers = await response.json();
+
+            let rows = "";
+            for (let id in philosophers) {
+                let event = philosophers[id];
+                rows += "<tr><td>" + id + "</td><td>" + event.type + "</td><td>" + event.clock + "</td></tr>";
+            }
+            document.getElementById("states").innerHTML = rows;
+
+            response = await fetch("/events");
+            let events = await response.json();
+
+            // only the 30 last events, the newest on top
+            rows = "";
+            for (let i = events.length - 1; i >= 0 && i >= events.length - 30; i--) {
+                rows += "<tr><td>" + events[i].clock + "</td><td>" + events[i].id + "</td><td>" + events[i].type + "</td></tr>";
+            }
+            document.getElementById("history").innerHTML = rows;
+        }
+
+        refresh();
+        setInterval(refresh, 1000);
+    </script>
+</body>
+</html>
