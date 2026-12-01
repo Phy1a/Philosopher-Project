@@ -1,0 +1,21 @@
+services:
+  philosopher:
+    build: ./philosopher-service
+    environment:
+      MONITOR_URL: http://monitor:8081
+    depends_on:
+      monitor :
+        condition: service_healthy
+        restart: true
+
+  monitor:
+    build: ./monitor-service
+    ports:
+      - "8081:8081"
+    healthcheck:
+    # this command is executed inside docker so the local address works
+      test: ["CMD", "curl", "-f", "http://localhost:8081/events"] 
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s

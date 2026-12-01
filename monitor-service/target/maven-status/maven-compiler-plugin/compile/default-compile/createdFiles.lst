@@ -1,0 +1,6 @@
+com/example/monitor/controllers/PhilosopherIdController.class
+com/example/monitor/services/PhilosopherIdRegistry.class
+com/example/monitor/models/PhilosopherEvent.class
+com/example/monitor/MonitorApp.class
+com/example/monitor/services/PhilosopherEventStore.class
+com/example/monitor/models/PhilosopherEventType.class
