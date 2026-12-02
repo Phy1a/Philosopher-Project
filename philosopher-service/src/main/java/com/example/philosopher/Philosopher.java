@@ -34,12 +34,21 @@ public class Philosopher {
         this.state = state;
     }
 
-    public long getClock() {
+    // synchronized: from part 3.3 the clock is also updated by the HTTP threads
+    // receiving messages, not only by the philosopher loop
+    public synchronized long getClock() {
         return clock;
     }
 
-    public void incrementClock() {
+    public synchronized void incrementClock() {
         this.clock ++;
+    }
+
+    // Lamport rule when a message is received: jump after the sender's clock,
+    // so a reception always comes after its emission in the clock order
+    public synchronized long updateClock(long receivedClock) {
+        this.clock = Math.max(this.clock, receivedClock) + 1;
+        return this.clock;
     }
 
     public void setId(Integer id){

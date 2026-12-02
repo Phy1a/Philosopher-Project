@@ -1,12 +1,16 @@
 package com.example.philosopher.service;
 
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import com.example.philosopher.PeerInfo;
 import com.example.philosopher.PhilosopherEvent;
 
 @Service
@@ -40,6 +44,32 @@ public class PhilosopherClient {
                     throw new IllegalStateException("Interrupted while waiting for an id", ie);
                 }
             }
+        }
+    }
+
+    // Part 3.3: gives our address to the monitor so the other philosophers can reach us
+    public void registerPeer(long id, String url) {
+        try {
+            restClient.post().uri("/peers")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(new PeerInfo(id, url))
+                .retrieve()
+                .toBodilessEntity();
+        } catch (RestClientException e) {
+            System.out.println("Monitor unreachable, address not registered");
+        }
+    }
+
+    // id -> url of every philosopher known by the monitor (empty map if the monitor is down)
+    public Map<Long, String> getPeers() {
+        try {
+            Map<Long, String> peers = restClient.get().uri("/peers")
+                .retrieve()
+                .body(new ParameterizedTypeReference<Map<Long, String>>() {});
+            return peers != null ? peers : Map.of();
+        } catch (RestClientException e) {
+            System.out.println("Monitor unreachable, peers list unknown");
+            return Map.of();
         }
     }
 

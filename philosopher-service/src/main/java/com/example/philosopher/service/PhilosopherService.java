@@ -2,6 +2,7 @@ package com.example.philosopher.service;
 
 import java.util.Random;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
@@ -20,6 +21,8 @@ public class PhilosopherService {
 
     private final SupervisorClient supervisorClient;
 
+    private final String philosopherUrl;
+
     private final Philosopher philosopher =
         new Philosopher(Philosopher.State.THINKING);
 
@@ -28,11 +31,13 @@ public class PhilosopherService {
     public PhilosopherService(
         PhilosopherClient philosopherClient,
         ApplicationEventPublisher publisher,
-        SupervisorClient supervisorClient
+        SupervisorClient supervisorClient,
+        @Value("${philosopher.url}") String philosopherUrl
     ) {
         this.philosopherClient = philosopherClient;
         this.publisher = publisher;
         this.supervisorClient = supervisorClient;
+        this.philosopherUrl = philosopherUrl;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -41,6 +46,9 @@ public class PhilosopherService {
         philosopher.setId(
             philosopherClient.requestNewId()
         );
+
+        // part 3.3: the other philosophers need our address to send us requests and tokens
+        philosopherClient.registerPeer(philosopher.getId(), philosopherUrl);
 
         runPhilosopher();
     }
