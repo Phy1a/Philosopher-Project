@@ -2,6 +2,7 @@ package com.example.supervisor.services;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -17,6 +18,7 @@ public class ForkRegistry {
     // fork id -> id of the philosopher holding it (no entry = fork is free)
     private final Map<Integer, Long> owners = new HashMap<>();
 
+    // dynamic value injected from application.propertied
     public ForkRegistry(@Value("${forks.count}") int forksCount) {
         this.forksCount = forksCount;
     }
@@ -46,5 +48,53 @@ public class ForkRegistry {
 
     public Map<Integer, Long> getOwners() {
         return new HashMap<>(owners);
+    }
+
+    // Philosopher i uses fork i (left) and fork i+1 (right), the last one shares fork 1 with the first
+    private int leftFork(long philosopherId) {
+        return (int) philosopherId;
+    }
+
+    // we suppose there is a 1 fork per philosopher ration
+    private int rightFork(long philosopherId) {
+        return (int) (philosopherId % forksCount) + 1;
+    }
+
+    public boolean takeBothForks(long philosopherId){
+
+        // check if philosopher id is attributed
+        int leftFork = leftFork(philosopherId);
+        int rightFork = rightFork(philosopherId);
+
+        if (isAvailable(leftFork) && isAvailable(rightFork)){
+            owners.put(leftFork, philosopherId);
+            owners.put(rightFork, philosopherId);
+            return true;
+        }
+        else{
+            return false;
+        }
+    }
+
+    public boolean releaseBothForks(long philosopherId){
+
+        // basic check if philosopher id is attributed, will be handled through the monitor later on
+        if (philosopherId < 1 || philosopherId > forksCount) {
+            return false;
+        }
+
+        int leftFork = leftFork(philosopherId);
+        int rightFork = rightFork(philosopherId);
+
+        // Avoids exception if the fork is empty and return null
+        if (Objects.equals(owners.get(leftFork), philosopherId)
+        && Objects.equals(owners.get(rightFork), philosopherId)) {
+            owners.remove(leftFork);
+            owners.remove(rightFork);
+            return true;
+        }
+        else{
+            return false;
+        }
     }
 }

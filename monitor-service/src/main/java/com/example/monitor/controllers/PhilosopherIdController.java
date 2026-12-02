@@ -64,4 +64,9 @@ public class PhilosopherIdController {
     public List<PhilosopherEvent> getEvents() {
         return eventStore.getHistory();
     }
+
+    @GetMapping("/is-used/{id}")
+    public boolean isIdUsed(@PathVariable Integer id) {
+        return this.idRegistry.idIdUsed(id);
+    }
 }

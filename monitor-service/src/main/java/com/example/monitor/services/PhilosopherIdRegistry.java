@@ -55,4 +55,8 @@ public class PhilosopherIdRegistry {
         }
     }
 
+    public boolean idIdUsed(Integer id){
+        return (usedIdSet.contains(id));
+    }
+
 }
