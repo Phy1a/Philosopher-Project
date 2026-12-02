@@ -11,7 +11,7 @@ src/test/java : automatic tests
 
 Useful commands :
 
-Build the entire project through Docker Compose and strart 5 philosophers:
+Build the entire project through Docker Compose and start 5 philosophers:
 ```
 mvn package
 docker compose up -d --build --scale philosopher=5
@@ -40,10 +40,11 @@ mvn package -pl philosopher-service -am
 mvn -pl philosopher-service spring-boot:run
 ```
 
-To run the service, do:
+To  simply run the services, without compilation do:
 ```
-mvn -pl philosopher-service spring-boot:run
 mvn -pl monitor-service spring-boot:run
+mvn -pl supervisor-service spring-boot:run
+mvn -pl philosopher-service spring-boot:run
 ```
 
 Exec with Docker :
@@ -57,9 +58,9 @@ docker rm philosopher
 mvn package -pl philosopher-service -am 
 docker build -t philosopher-service ./philosopher-service
 docker run --name philosopher --network philosopher-network -e MONITOR_URL=http://monitor:8081 philosopher-service
-
-docker compose up -d
 ```
+## To see the dash board :
+http://localhost:8081/
 
 To check pom.xml validitie, do:
 ```

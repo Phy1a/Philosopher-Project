@@ -1,11 +1,14 @@
 package com.example.supervisor.services;
 
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicInteger;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 
 // The first tests check the basic behaviour, the "Flaw" tests show
@@ -87,5 +90,49 @@ public class ForkRegistryTest {
         // Philosopher 1 cannot eat but still keeps fork 1: philosopher 5 (forks 5 and 1) is blocked too
         assertFalse(forkRegistry.isAvailable(1),
             "Flaw: a waiting philosopher blocks a fork he cannot use");
+    }
+
+
+    @RepeatedTest(100)
+    void testConcurrentForkAcquisition() throws InterruptedException{
+        // This set is suitable for concurrent acces in different threads
+        CountDownLatch latch = new CountDownLatch(1);
+        AtomicInteger count = new AtomicInteger(0);
+
+        Thread thread1 = new Thread(() -> {
+            try {
+                latch.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        
+        if(forkRegistry.take(1, 1))
+            count.incrementAndGet();
+        });
+
+        Thread thread2 = new Thread(() -> {
+        try {
+                latch.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        if(forkRegistry.take(1, 5))
+            count.incrementAndGet();
+        });
+
+        thread1.start();
+        thread2.start();
+
+        // Realese both thread simultaneously
+        latch.countDown();
+
+        //Wait for the threads to end
+        thread1.join();
+        thread2.join();
+
+        assertEquals(1, count.get(), "Only one philosophers shoud have take the fork");
+
     }
 }

@@ -1,16 +1,15 @@
 package com.example.philosopher.service;
 
+import java.util.Random;
+
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
 import com.example.philosopher.Philosopher;
 import com.example.philosopher.PhilosopherEvent;
 import com.example.philosopher.PhilosopherEventType;
-
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.context.event.EventListener;
-
-import java.util.Random;
 
 @Service
 public class PhilosopherService {
@@ -47,6 +46,8 @@ public class PhilosopherService {
     }
 
     private void sendPhilosopherEvent(PhilosopherEventType eventType){
+        philosopher.incrementClock();
+
         PhilosopherEvent event = new PhilosopherEvent(philosopher.getId(),eventType, philosopher.getClock());
 
         publisher.publishEvent(event);
@@ -72,12 +73,11 @@ public class PhilosopherService {
                 Thread.sleep(random.nextInt(3000) + 2000);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
+                return;
             }
 
             while (true) {
                 try {
-
-                    philosopher.incrementClock();
 
                     // Update philosopher state to the next and publish the matching event
                     switch (philosopher.getState()) {
@@ -109,9 +109,7 @@ public class PhilosopherService {
                         // wait for 2 to 5 seconds
                         Thread.sleep(random.nextInt(3000) + 2000);
                     }
-                    else{
-                        Thread.sleep(500);
-                    }
+
 
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();

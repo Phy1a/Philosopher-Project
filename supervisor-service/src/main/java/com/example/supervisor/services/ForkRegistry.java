@@ -30,7 +30,7 @@ public class ForkRegistry {
     }
 
     // Gives the fork if it is free. The check and the put are not atomic:
-    // two requests handled at the same time can both see the fork as free (see part 3.1)
+    // two requests handled at the same time can both see the fork as free (see testConcurrentForkAcquisition)
     public boolean take(int forkId, long philosopherId) {
         if (!isAvailable(forkId)) {
             return false;

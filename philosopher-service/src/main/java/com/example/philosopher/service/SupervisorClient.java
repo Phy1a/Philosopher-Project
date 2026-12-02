@@ -51,6 +51,7 @@ public class SupervisorClient {
                     .retrieve()
                     .body(Boolean.class);
 
+                // this synthax prevent an error in case of (available = null)
                 if (Boolean.TRUE.equals(available)) {
                     Boolean taken = restClient.post()
                         .uri("/forks/{forkId}/take/{philosopherId}", forkId, philosopherId)
