@@ -27,12 +27,14 @@ public class ForkRegistry {
         return forkId >= 1 && forkId <= forksCount;
     }
 
-    public boolean isAvailable(int forkId) {
+    public synchronized boolean isAvailable(int forkId) {
         return isValidFork(forkId) && !owners.containsKey(forkId);
     }
 
-    // Gives the fork if it is free. The check and the put are not atomic:
-    // two requests handled at the same time can both see the fork as free (see testConcurrentForkAcquisition)
+    /* NAIVE VERSION METHOD : see the associated git branch to run their test
+
+    Gives the fork if it is free. The check and the put are not atomic:
+    two requests handled at the same time can both see the fork as free (see testConcurrentForkAcquisition)
     public boolean take(int forkId, long philosopherId) {
         if (!isAvailable(forkId)) {
             return false;
@@ -46,7 +48,9 @@ public class ForkRegistry {
         owners.remove(forkId);
     }
 
-    public Map<Integer, Long> getOwners() {
+    */ 
+
+    public synchronized Map<Integer, Long> getOwners() {
         return new HashMap<>(owners);
     }
 
@@ -60,7 +64,7 @@ public class ForkRegistry {
         return (int) (philosopherId % forksCount) + 1;
     }
 
-    public boolean takeBothForks(long philosopherId){
+    public synchronized boolean takeBothForks(long philosopherId){
 
         // check if philosopher id is attributed
         int leftFork = leftFork(philosopherId);
@@ -76,7 +80,7 @@ public class ForkRegistry {
         }
     }
 
-    public boolean releaseBothForks(long philosopherId){
+    public synchronized boolean releaseBothForks(long philosopherId){
 
         // basic check if philosopher id is attributed, will be handled through the monitor later on
         if (philosopherId < 1 || philosopherId > forksCount) {
