@@ -11,9 +11,10 @@ src/test/java : automatic tests
 
 Useful commands :
 
-Build the entire project through Docker Compose and start 5 philosophers:
+## Build the entire project through Docker Compose and start 5 philosophers:
 ```
-mvn package
+mvn clean package
+docker compose down
 docker compose up -d --build --scale philosopher=5
 ```
 
@@ -66,7 +67,7 @@ To check pom.xml validitie, do:
 ```
 mvn validate
 ```
-# To test the project
+## To test the project
 
 The selected service :
 ```
@@ -78,6 +79,6 @@ To test everything :
 mvn test
 ```
 
-# TO DO
+### TO DO
 
 Gérer les cas où le philosophe crash de manière impromtues sans signaler son arrêt au gestionnaire d'identifiant
