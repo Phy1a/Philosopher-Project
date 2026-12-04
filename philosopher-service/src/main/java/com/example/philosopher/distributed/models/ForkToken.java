@@ -1,4 +1,4 @@
-package com.example.philosopher.distributed;
+package com.example.philosopher.distributed.models;
 
 public record ForkToken (int forkId)
 {}
