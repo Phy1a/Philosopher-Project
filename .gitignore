@@ -8,3 +8,6 @@ target/
 
 # Environment variables
 .env
+
+#backup
+*.zip
