@@ -60,6 +60,13 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- Spring test tools (part 4): MockMvc to call the controllers, MockRestServiceServer to fake a service, Mockito -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- Auto refresh of the code on save, developpement tool -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
