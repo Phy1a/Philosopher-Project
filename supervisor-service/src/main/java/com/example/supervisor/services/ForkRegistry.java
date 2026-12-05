@@ -16,7 +16,7 @@ public class ForkRegistry {
     private final int forksCount;
 
     // fork id -> id of the philosopher holding it (no entry = fork is free)
-    private final Map<Integer, Long> owners = new HashMap<>();
+    private final Map<Integer, Integer> owners = new HashMap<>();
 
     // dynamic value injected from application.propertied
     public ForkRegistry(@Value("${forks.count}") int forksCount) {
@@ -35,7 +35,7 @@ public class ForkRegistry {
 
     Gives the fork if it is free. The check and the put are not atomic:
     two requests handled at the same time can both see the fork as free (see testConcurrentForkAcquisition)
-    public boolean take(int forkId, long philosopherId) {
+    public boolean take(int forkId, Integer philosopherId) {
         if (!isAvailable(forkId)) {
             return false;
         }
@@ -44,27 +44,27 @@ public class ForkRegistry {
     }
 
     // Accepts the release without checking that the caller really holds the fork
-    public void release(int forkId, long philosopherId) {
+    public void release(int forkId, Integer philosopherId) {
         owners.remove(forkId);
     }
 
     */ 
 
-    public synchronized Map<Integer, Long> getOwners() {
+    public synchronized Map<Integer, Integer> getOwners() {
         return new HashMap<>(owners);
     }
 
     // Philosopher i uses fork i (left) and fork i+1 (right), the last one shares fork 1 with the first
-    private int leftFork(long philosopherId) {
+    private int leftFork(Integer philosopherId) {
         return (int) philosopherId;
     }
 
     // we suppose there is a 1 fork per philosopher ration
-    private int rightFork(long philosopherId) {
+    private int rightFork(Integer philosopherId) {
         return (int) (philosopherId % forksCount) + 1;
     }
 
-    public synchronized boolean takeBothForks(long philosopherId){
+    public synchronized boolean takeBothForks(Integer philosopherId){
 
         // check if philosopher id is attributed
         int leftFork = leftFork(philosopherId);
@@ -80,7 +80,7 @@ public class ForkRegistry {
         }
     }
 
-    public synchronized boolean releaseBothForks(long philosopherId){
+    public synchronized boolean releaseBothForks(Integer philosopherId){
 
         // basic check if philosopher id is attributed, will be handled through the monitor later on
         if (philosopherId < 1 || philosopherId > forksCount) {

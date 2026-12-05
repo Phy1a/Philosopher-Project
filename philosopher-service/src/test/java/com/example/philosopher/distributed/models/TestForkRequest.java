@@ -14,23 +14,23 @@ public class TestForkRequest {
 
     @Test
     void testTimestampPriority(){
-        ForkRequest x = new ForkRequest(2L, 4L);
-        ForkRequest y = new ForkRequest(1L, 5L);
+        ForkRequest x = new ForkRequest(2, 4L);
+        ForkRequest y = new ForkRequest(1, 5L);
         assertTrue( x.compareTo(y) <  0, "X should be the priority since its clock is lower");
 
     }
  
     @Test
     void testIdPriority(){
-        ForkRequest x = new ForkRequest(2L, 5L);
-        ForkRequest y = new ForkRequest(1L, 5L);
+        ForkRequest x = new ForkRequest(2, 5L);
+        ForkRequest y = new ForkRequest(1, 5L);
         assertTrue(x.compareTo(y) >  0, "Y should be the priority since its clock is the same and its philosopher id is lower");
     }
 
     @Test
     void testEqualRequests(){
-        ForkRequest x = new ForkRequest(2L, 4L);
-        ForkRequest y = new ForkRequest(2L, 4L);
+        ForkRequest x = new ForkRequest(2, 4L);
+        ForkRequest y = new ForkRequest(2, 4L);
         assertEquals(0, x.compareTo(y), "These demands should be equals");
     }
 
@@ -38,9 +38,9 @@ public class TestForkRequest {
     void testTreeSetOrdering(){
 
         TreeSet<ForkRequest> tree = new TreeSet<>();
-        ForkRequest x = new ForkRequest(2L, 4L);
-        ForkRequest y = new ForkRequest(1L, 4L);
-        ForkRequest z = new ForkRequest(1L, 5L);
+        ForkRequest x = new ForkRequest(2, 4L);
+        ForkRequest y = new ForkRequest(1, 4L);
+        ForkRequest z = new ForkRequest(1, 5L);
 
         tree.add(x);
         tree.add(y);
@@ -55,8 +55,8 @@ public class TestForkRequest {
     @Test
     void testTreeSetDuplicates(){
         TreeSet<ForkRequest> tree = new TreeSet<>();
-        ForkRequest x = new ForkRequest(2L, 4L);
-        ForkRequest y = new ForkRequest(2L, 4L);
+        ForkRequest x = new ForkRequest(2, 4L);
+        ForkRequest y = new ForkRequest(2, 4L);
 
         tree.add(x);
         tree.add(y);

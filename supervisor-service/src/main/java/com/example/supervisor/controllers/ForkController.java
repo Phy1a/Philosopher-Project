@@ -28,19 +28,19 @@ public class ForkController {
 
     // Step 2: ask for both the philosopher's forks, the answer says if it was given
     @PostMapping("/take-both/{philosopherId}")
-    public boolean takeBoth(@PathVariable long philosopherId) {
+    public boolean takeBoth(@PathVariable Integer philosopherId) {
         return forkRegistry.takeBothForks(philosopherId);
     }
 
     // Release both philosopher's forks, return the status
     @PostMapping("/release-both/{philosopherId}")
-    public boolean releaseBoth(@PathVariable long philosopherId) {
+    public boolean releaseBoth(@PathVariable Integer philosopherId) {
         return forkRegistry.releaseBothForks(philosopherId);
     }
 
     // Who holds what, useful to see a deadlock
     @GetMapping
-    public Map<Integer, Long> getOwners() {
+    public Map<Integer, Integer> getOwners() {
         return forkRegistry.getOwners();
     }
 }

@@ -1,6 +1,6 @@
 package com.example.philosopher.distributed.models;
 
-public record ForkRequest ( long philosopherId, long timeStamp) implements Comparable<ForkRequest>{
+public record ForkRequest ( Integer philosopherId, long timeStamp) implements Comparable<ForkRequest>{
     @Override
     public int compareTo(ForkRequest other){
 
@@ -8,7 +8,7 @@ public record ForkRequest ( long philosopherId, long timeStamp) implements Compa
         int comparison = Long.compare(this.timeStamp, other.timeStamp());
 
         if (comparison == 0){
-            comparison = Long.compare(this.philosopherId, other.philosopherId());
+            comparison = Integer.compare(this.philosopherId, other.philosopherId());
         }
         return comparison;
     }

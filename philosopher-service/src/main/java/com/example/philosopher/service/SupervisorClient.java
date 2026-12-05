@@ -18,7 +18,7 @@ public class SupervisorClient {
     }
 
     // With the secure version, it is now the supervisor that check for the availbilty of both forks
-    public void takeForks( long philosopherId) throws InterruptedException {
+    public void takeForks( Integer philosopherId) throws InterruptedException {
         while (true) {
             try {
                 Boolean taken = restClient.post()
@@ -37,7 +37,7 @@ public class SupervisorClient {
         }
     }
 
-    public void releaseForks(long philosopherId) {
+    public void releaseForks(Integer philosopherId) {
         try {
             restClient.post()
                 .uri("/forks/release-both/{philosopherId}", philosopherId)
