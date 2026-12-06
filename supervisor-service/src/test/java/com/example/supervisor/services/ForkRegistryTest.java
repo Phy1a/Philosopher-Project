@@ -30,8 +30,8 @@ public class ForkRegistryTest {
         forkRegistry.takeBothForks(5);
 
         // There is only 5 forks so its right fork is the number 1
-        assertEquals(5L, forkRegistry.getOwners().get(5), "The fork 5 should be used after attributed to philosopher 5");
-        assertEquals(5L, forkRegistry.getOwners().get(1), "The fork 1 should be used after attributed to philosopher 5");
+        assertEquals(5, forkRegistry.getOwners().get(5), "The fork 5 should be used after attributed to philosopher 5");
+        assertEquals(5, forkRegistry.getOwners().get(1), "The fork 1 should be used after attributed to philosopher 5");
         assertEquals(2, forkRegistry.getOwners().size(), "Only two forks should be used");
 
     }
@@ -61,8 +61,8 @@ public class ForkRegistryTest {
         assertTrue(forkRegistry.isAvailable(1));
         assertTrue(forkRegistry.isAvailable(4));
 
-        assertEquals(2L, forkRegistry.getOwners().get(2));
-        assertEquals(2L, forkRegistry.getOwners().get(3));
+        assertEquals(2, forkRegistry.getOwners().get(2));
+        assertEquals(2, forkRegistry.getOwners().get(3));
 
         assertEquals(2, forkRegistry.getOwners().size());
     }
@@ -80,8 +80,8 @@ public class ForkRegistryTest {
         forkRegistry.takeBothForks(2);
         assertFalse(forkRegistry.releaseBothForks(1), "Wrong owner, release shoud not succeed");
 
-        assertEquals(2L, forkRegistry.getOwners().get(2));
-        assertEquals(2L, forkRegistry.getOwners().get(3));
+        assertEquals(2, forkRegistry.getOwners().get(2));
+        assertEquals(2, forkRegistry.getOwners().get(3));
     }
 
     @Test

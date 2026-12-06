@@ -2,6 +2,7 @@ package com.example.philosopher.distributed.services;
 
 import org.springframework.stereotype.Service;
 
+import com.example.philosopher.distributed.clients.DistributedClient;
 import com.example.philosopher.distributed.models.*;
 import com.example.philosopher.service.PhilosopherClient;
 
