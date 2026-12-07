@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import com.example.philosopher.Philosopher;
 import com.example.philosopher.PhilosopherEvent;
 import com.example.philosopher.PhilosopherEventType;
+import com.example.philosopher.distributed.services.DistributedForkService;
 
 @Service
 public class PhilosopherService {
@@ -23,6 +24,11 @@ public class PhilosopherService {
 
     private final String philosopherUrl;
 
+    private final DistributedForkService distributedForkService;
+
+    // "supervisor" (parts 2 to 3.2) or "tokens" (part 3.3, no supervisor)
+    private final boolean tokensMode;
+
     private final Philosopher philosopher =
         new Philosopher(Philosopher.State.THINKING);
 
@@ -32,12 +38,16 @@ public class PhilosopherService {
         PhilosopherClient philosopherClient,
         ApplicationEventPublisher publisher,
         SupervisorClient supervisorClient,
-        @Value("${philosopher.url}") String philosopherUrl
+        @Value("${philosopher.url}") String philosopherUrl,
+        DistributedForkService distributedForkService,
+        @Value("${forks.mode}") String forksMode
     ) {
         this.philosopherClient = philosopherClient;
         this.publisher = publisher;
         this.supervisorClient = supervisorClient;
         this.philosopherUrl = philosopherUrl;
+        this.distributedForkService = distributedForkService;
+        this.tokensMode = forksMode.equals("tokens");
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -46,6 +56,11 @@ public class PhilosopherService {
         philosopher.setId(
             philosopherClient.requestNewId()
         );
+
+        // the token of our fork must exist before the others know our address and send us requests
+        if (tokensMode) {
+            distributedForkService.initialize(philosopher);
+        }
 
         // part 3.3: the other philosophers need our address to send us requests and tokens
         philosopherClient.registerPeer(philosopher.getId(), philosopherUrl);
@@ -94,13 +109,21 @@ public class PhilosopherService {
                             sendPhilosopherEvent(PhilosopherEventType.HUNGRY);
                             break;
                         case Philosopher.State.HUNGRY:
-                            // blocks until both forks are given by the supervisor
-                            supervisorClient.takeForks(philosopher.getId());
+                            // blocks until both forks are given (by the supervisor or by the other philosophers)
+                            if (tokensMode) {
+                                distributedForkService.takeForks(philosopher.getId());
+                            } else {
+                                supervisorClient.takeForks(philosopher.getId());
+                            }
                             philosopher.setState(Philosopher.State.EATING);
                             sendPhilosopherEvent(PhilosopherEventType.EATING);
                             break;
                         case Philosopher.State.EATING:
-                            supervisorClient.releaseForks(philosopher.getId());
+                            if (tokensMode) {
+                                distributedForkService.releaseForks(philosopher.getId());
+                            } else {
+                                supervisorClient.releaseForks(philosopher.getId());
+                            }
                             philosopher.setState(Philosopher.State.THINKING);
                             sendPhilosopherEvent(PhilosopherEventType.DONE);
                             break;

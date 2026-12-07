@@ -1,5 +1,6 @@
 package com.example.philosopher.distributed.clients;
 
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -11,7 +12,11 @@ public class DistributedClient {
     private final RestClient restClient;
 
     public DistributedClient(RestClient.Builder builder) {
-        this.restClient = builder.build();
+        // without a timeout, a philosopher that stops answering would block our sending thread forever
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(2000);
+        factory.setReadTimeout(2000);
+        this.restClient = builder.requestFactory(factory).build();
     }
 
     public void sendRequest(
