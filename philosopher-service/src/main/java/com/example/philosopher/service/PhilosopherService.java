@@ -12,6 +12,7 @@ import com.example.philosopher.Philosopher;
 import com.example.philosopher.PhilosopherEvent;
 import com.example.philosopher.PhilosopherEventType;
 import com.example.philosopher.distributed.services.DistributedForkService;
+import com.example.philosopher.zookeeper.ZookeeperForkService;
 
 @Service
 public class PhilosopherService {
@@ -26,8 +27,10 @@ public class PhilosopherService {
 
     private final DistributedForkService distributedForkService;
 
-    // "supervisor" (parts 2 to 3.2) or "tokens" (part 3.3, no supervisor)
-    private final boolean tokensMode;
+    private final ZookeeperForkService zookeeperForkService;
+
+    // "supervisor" (parts 2 to 3.2), "tokens" (part 3.3, no supervisor) or "zookeeper" (part 3.4)
+    private final String forksMode;
 
     private final Philosopher philosopher =
         new Philosopher(Philosopher.State.THINKING);
@@ -40,6 +43,7 @@ public class PhilosopherService {
         SupervisorClient supervisorClient,
         @Value("${philosopher.url}") String philosopherUrl,
         DistributedForkService distributedForkService,
+        ZookeeperForkService zookeeperForkService,
         @Value("${forks.mode}") String forksMode
     ) {
         this.philosopherClient = philosopherClient;
@@ -47,7 +51,8 @@ public class PhilosopherService {
         this.supervisorClient = supervisorClient;
         this.philosopherUrl = philosopherUrl;
         this.distributedForkService = distributedForkService;
-        this.tokensMode = forksMode.equals("tokens");
+        this.zookeeperForkService = zookeeperForkService;
+        this.forksMode = forksMode;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -58,8 +63,10 @@ public class PhilosopherService {
         );
 
         // the token of our fork must exist before the others know our address and send us requests
-        if (tokensMode) {
+        if (forksMode.equals("tokens")) {
             distributedForkService.initialize(philosopher);
+        } else if (forksMode.equals("zookeeper")) {
+            zookeeperForkService.start(philosopher.getId());
         }
 
         // part 3.3: the other philosophers need our address to send us requests and tokens
@@ -110,8 +117,10 @@ public class PhilosopherService {
                             break;
                         case Philosopher.State.HUNGRY:
                             // blocks until both forks are given (by the supervisor or by the other philosophers)
-                            if (tokensMode) {
+                            if (forksMode.equals("tokens")) {
                                 distributedForkService.takeForks(philosopher.getId());
+                            } else if (forksMode.equals("zookeeper")) {
+                                zookeeperForkService.takeForks(philosopher.getId());
                             } else {
                                 supervisorClient.takeForks(philosopher.getId());
                             }
@@ -119,8 +128,10 @@ public class PhilosopherService {
                             sendPhilosopherEvent(PhilosopherEventType.EATING);
                             break;
                         case Philosopher.State.EATING:
-                            if (tokensMode) {
+                            if (forksMode.equals("tokens")) {
                                 distributedForkService.releaseForks(philosopher.getId());
+                            } else if (forksMode.equals("zookeeper")) {
+                                zookeeperForkService.releaseForks(philosopher.getId());
                             } else {
                                 supervisorClient.releaseForks(philosopher.getId());
                             }
